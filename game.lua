@@ -224,7 +224,7 @@ function enter_room()
  zone=tonum(sub(zones,key+1,key+1))
  -- deep areas get their own tune
  local m=8
- if zone==0 or zone==3 then m=0 end
+ if zone==0 or zone==3 or zone==7 then m=0 end
  if key==bosskey and not bossdead then m=-1 end
  if m~=track then
   track=m
@@ -233,6 +233,7 @@ function enter_room()
  make_flies()
  enemies={}
  drops={}
+ timed={}
  boss=nil
  for ty=0,15 do
   for tx=0,15 do
@@ -932,6 +933,56 @@ end
 -- then lies stunned. stomp,
 -- dash or slam it to hurt it
 
+-- springs, crumbling blocks,
+-- dash crystals ----------------
+function later(x,y,n,d)
+ add(timed,{x=x,y=y,n=n,t=d})
+end
+
+function update_pieces()
+ local fx,fy=flr((p.x+4)/8),flr((p.y+7)/8)
+ local n=mget(fx,fy)
+ -- spring: big bounce
+ if n==5 and p.vy>=0 then
+  p.vy,p.jumping,p.djump,p.candash=-5.2,false,true,true
+  sfx(10)
+ end
+ -- crystal: refills dash and double jump
+ if n==9 then
+  p.djump,p.candash=true,true
+  mset(fx,fy,0)
+  later(fx,fy,9,150)
+  sfx(4)
+  burst(fx*8+4,fy*8+4,8,12)
+ end
+ -- crumble: cracks when you stand on it
+ if p.grnd then
+  for x in all({p.x+1,p.x+6}) do
+   local tx,ty=flr(x/8),flr((p.y+8)/8)
+   if mget(tx,ty)==7 then
+    mset(tx,ty,8)
+    later(tx,ty,0,24)
+   end
+  end
+ end
+ for q in all(timed) do
+  q.t=q.t-1
+  if q.t<=0 then
+   -- don't rebuild a block on top of you
+   if q.n==7 and abs(q.x*8-p.x)<8 and abs(q.y*8-p.y)<8 then
+    q.t=10
+   else
+    del(timed,q)
+    mset(q.x,q.y,q.n)
+    if q.n==0 then
+     later(q.x,q.y,7,150)
+     dust(q.x*8+4,q.y*8+4,6)
+    end
+   end
+  end
+ end
+end
+
 function update_drops()
  for d in all(drops) do
   d.vy=min(d.vy+0.15,2)
@@ -1159,6 +1210,7 @@ function _update60()
  pfr=pfr+1
  if pfr>=60 then pfr=0 playt=playt+1 end
  update_player()
+ update_pieces()
  update_enemies()
  update_boss()
  update_drops()
@@ -1180,7 +1232,7 @@ end
 
 -- drawing -------------------
 
-zpal={"","bc31d6","be32d652","b736d75d","bc3d","b934f654","b832d852"}
+zpal={"","bc31d6","be32d652","b736d75d","bc3d","b934f654","b832d852","bf3e5d"}
 function area_pal()
  local s=zpal[zone+1]
  for i=1,#s,2 do

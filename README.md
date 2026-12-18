@@ -1,8 +1,8 @@
 # Burrow
 
-A cute PICO-8 metroidvania. You play a small critter exploring a 10x10 underground world, collecting relics that unlock new moves, then facing the Old Grub.
+A cute PICO-8 metroidvania. You play a small critter exploring a 15x15 underground world, collecting relics that unlock new moves, then facing the Old Grub.
 
-- **Play:** open `burrow_stage2.p8` in PICO-8 (drag it onto the window) and press Ctrl+R.
+- **Play:** open `burrow_stage3.p8` in PICO-8 (drag it onto the window) and press Ctrl+R.
 - **Controls:** arrows to move, Z jump (hold for higher), X dash, up+X ring the chime, down+X stone slam (in the air), down to drop through planks. Gamepads work out of the box.
 
 ## How the project is laid out
@@ -12,7 +12,8 @@ A cute PICO-8 metroidvania. You play a small critter exploring a 10x10 undergrou
 | `game.lua` | All game code: movement, abilities, enemies, boss, saving, drawing. |
 | `rooms.py` | Every room, drawn as a 16x16 grid of characters, plus each room's zone. |
 | `build.py` | Turns the three files above into a cart. Also holds the sprites (`SPR`), tile flags and music. |
-| `burrow_stage2.p8` | The built cart: the full game. |
+| `burrow_stage3.p8` | The built cart: the 15x15 game in progress. |
+| `burrow_stage2.p8` | The finished 10x10 game, kept as it was. |
 | `burrow.p8` | The older 38-room build, kept for reference. |
 | `tests/` | Headless tests that run the game in plain Lua: route checks, a fuzzer and a boss bot. |
 
@@ -23,14 +24,14 @@ The rooms are not stored in PICO-8's map editor. They're compressed to fit 59 ro
 You need Python 3 (from python.org). From this folder, run:
 
 ```
-python build.py game.lua burrow_stage2.p8
+python build.py game.lua burrow_stage3.p8
 ```
 
 The build checks that every room lines up with its neighbours. If an exit doesn't match, it prints `MISMATCH` with the two rooms and stops. If it prints `ok rooms ...`, reload the cart in PICO-8 (Ctrl+R) and play. Your save carries over.
 
 ## Editing a room
 
-Each room in `rooms.py` looks like this (the later rooms are in the `NEW` dictionary near the bottom, same format). The pair of numbers is the room's position on the 10x10 map (x across, y down), then its name:
+Each room in `rooms.py` looks like this (later rooms are in the `NEW` and `SKY` dictionaries near the bottom, same format). The pair of numbers is the room's position on the 15x15 map (x across, y down), then its name:
 
 ```
 (3,7): ("core roots", """
@@ -55,6 +56,8 @@ Every room must be exactly 16 lines of 16 characters. Exits must match the neigh
 | `S` | save shrine | `E` | ending marker |
 | `B` | beetle | `W` | bat |
 | `M` | spore-spitting mushroom | `O` / `I` | thorn ball moving across / up and down |
+| `J` | spring | `C` | crumbling block (breaks after you stand on it, comes back) |
+| `Z` | dash crystal (refills dash and double jump) | | |
 | `K` | the Old Grub (boss) | `f` `t` `b` `v` | decoration: flower, grass tuft, background brick, vine |
 | `1` | feather (double jump) | `2` | dash boots |
 | `3` | moss claws (wall jump) | `4` | chime |
