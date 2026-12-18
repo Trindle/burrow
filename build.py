@@ -105,8 +105,12 @@ for (wx, wy), gr in grids.items():
             print("OPEN EDGE to nowhere", (wx,wy), ["left","right","top","bottom"][side])
 assert warn == 0
 
+# items keep their save slots: rooms added later go after the rest
+from rooms import EMBER, DEEP
+LATER = set(EMBER) | set(DEEP)
+order = sorted(range(225), key=lambda k: ((k % 15, k // 15) in LATER, k))
 items = []
-for key in range(225):
+for key in order:
     k2 = (key % 15, key // 15)
     if k2 not in grids: continue
     gr = grids[k2]

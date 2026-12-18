@@ -70,6 +70,10 @@ function has(b)
  return band(abil,b)>0
 end
 
+function seal_msg()
+ toast("sealed: relics "..nabil().."/6  orbs "..gemcount().."/"..ngems)
+end
+
 function nabil()
  local n=0
  for b in all({1,2,4,8,16,32}) do
@@ -259,7 +263,7 @@ function enter_room()
     if abil==63 and gemcount()==ngems then
      mset(tx,ty,0)
     else
-     toast("seal: orbs "..gemcount().."/"..ngems)
+     seal_msg()
     end
    end
    if n==62 then
@@ -726,7 +730,7 @@ function post_move()
  p.onshrine=onsh
 
  if tile(p.x+4,p.y+8)==37 and toastt<=0 then
-  toast("sealed. relics: "..nabil().."/6")
+  seal_msg()
  end
 
  -- the end
@@ -1232,7 +1236,7 @@ end
 
 -- drawing -------------------
 
-zpal={"","bc31d6","be32d652","b736d75d","bc3d","b934f654","b832d852","bf3e5d"}
+zpal={"","bc31d6","be32d652","b736d75d","bc3d","b934f654","b832d852","bf3e5d","b9384f"}
 function area_pal()
  local s=zpal[zone+1]
  for i=1,#s,2 do
