@@ -1185,7 +1185,12 @@ function draw_hud()
  -- minimap
  if hidemap then return end
  local ox,oy=97,2
+ -- see-through: checkerboard
+ -- background, and the rooms
+ -- dither too if you're behind it
+ fillp(23130.5)
  rectfill(ox-1,oy-1,ox+29,oy+29,0)
+ if p.x<88 or p.y>32 then fillp() end
  for k=0,99 do
   if visited[k] then
    local wx,wy=k%10,flr(k/10)
@@ -1201,6 +1206,7 @@ function draw_hud()
    rectfill(ox+wx*3,oy+wy*3,ox+wx*3+1,oy+wy*3+1,c)
   end
  end
+ fillp()
 end
 
 function _draw()
