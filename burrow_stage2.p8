@@ -244,7 +244,7 @@ function enter_room()
    -- 38/39 thorn ball (across/up)
    if n==40 or n==42 or n==46 or n==38 or n==39 then
     local e={k=n,x=tx*8,y=ty*8,
-     x0=tx*8,y0=ty*8,vx=0.4,vy=0,ph=rnd(1),t=rnd(120)}
+     x0=tx*8,y0=ty*8,vx=0.4,vy=0,ph=rnd(1),t=flr(rnd(120))}
     if n==38 then e.vx=0.75 end
     if n==39 then e.k=38 e.vx=0 e.vy=0.75 end
     add(enemies,e)
@@ -864,6 +864,21 @@ function update_enemies()
    -- spitter: puffs a spore at you
    cy=e.y+5
    e.t=e.t+1
+   -- hop about over its own floor
+   if e.t==75 then
+    e.vy=-2.5
+    e.vx=rnd(1)<0.5 and -0.6 or 0.6
+   end
+   e.vy=e.vy+0.15
+   e.y=e.y+e.vy
+   if e.vy>0 and firm(e.x+4,e.y+8) then
+    e.y=flr(e.y/8)*8 e.vy=0 e.vx=0
+   end
+   local nx=e.x+e.vx
+   if not fget(tile(nx+4+sgn(e.vx)*4,e.y+4),0)
+    and firm(nx+4,e.y0+8) and nx>0 and nx<120 then
+    e.x=nx
+   end
    if e.t>150 then
     e.t=0
     add(enemies,{k=59,x=e.x,y=e.y+1,vx=sgn(p.x-e.x)*0.8})

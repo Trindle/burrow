@@ -61,6 +61,7 @@ def tp(rx,ry,x,y):
 def new():
     cart.clear()
     g._init(); frame(); frame([4]); frame()
+    g.msg=None; g.msg2=None
 def run(seq):
     """seq: list of (keys, frames)"""
     for k,n in seq:
