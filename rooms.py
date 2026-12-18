@@ -2055,3 +2055,24 @@ _move((1,4),(5,5),(5,13),'O')   # spore hall: thorn patrols the right side
 g=_grid((1,4)); g[5][13]='I'; _put((1,4),g)
 _move((5,0),(1,12),(1,6),'A')   # crystal gate: nothing to bounce off inside the claw shaft
 _move((5,0),(12,11),(12,5),'M')
+
+# mushrooms on ledges right beside an exit: take them out
+for _k,_y,_x in [((8,0),2,12),((10,0),5,4),((10,0),12,13),((12,7),3,12)]:
+    _g=_grid(_k); assert _g[_y][_x]=='M',_k; _g[_y][_x]='.'; _put(_k,_g)
+
+# keep mushrooms away from side exits, so they can't knock you into the next room
+for _k in sorted(ROOMS):
+    _g=_grid(_k)
+    for _y in range(16):
+        for _x in range(16):
+            if _g[_y][_x]!='M': continue
+            _near=any((_g[yy][0]=='.' and _x<=4) or (_g[yy][15]=='.' and _x>=11)
+                      for yy in range(max(0,_y-2),min(16,_y+2)))
+            if not _near: continue
+            _spots=[x for x in range(6,10) if _g[_y][x]=='.' and _g[_y+1][x] in '#-']
+            if _spots:
+                _nx=min(_spots,key=lambda x: abs(x-_x))
+                _g[_y][_x]='.'; _g[_y][_nx]='M'
+            else:
+                print('no spot for mushroom in',_k)
+    _put(_k,_g)
