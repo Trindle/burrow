@@ -1993,3 +1993,65 @@ t=t.replace("#..S...6....t..#","#..S...G....t..#")
 rows=t.strip("\n").split("\n")
 for r in (13,14,15): rows[r]="####..##########"
 ROOMS[(8,5)]=(n,"\n"+"\n".join(rows)+"\n")
+
+# ---- challenge pass: spiders, more mushrooms and thorns in quiet rooms ----
+import random as _r
+_r.seed(7)
+def _grid(k): return [list(r) for r in ROOMS[k][1].strip("\n").split("\n")]
+def _put(k,g): ROOMS[k]=(ROOMS[k][0],"\n"+"\n".join("".join(r) for r in g)+"\n")
+SOLID="#g"
+def _floor_spots(g):
+    out=[]
+    for y in range(2,13):
+        for x in range(3,13):
+            if g[y][x]=='.' and g[y+1][x] in "#-" and g[y-1][x] in ".vbtf" \
+               and all(g[y][xx] not in "SHG123456KXDE" for xx in range(x-2,x+3)) \
+               and g[0][x]=='#':
+                out.append((x,y))
+    return out
+def _ceiling_spots(g):
+    out=[]
+    for y in range(1,8):
+        for x in range(3,13):
+            if g[y][x]=='.' and g[y-1][x] in SOLID and all(g[yy][x] in ".vbtf-" for yy in range(y+1,min(y+5,13))):
+                out.append((x,y))
+    return out
+def _band(g):
+    for y in range(4,10):
+        if all(g[y][x] in "." for x in range(3,13)): return y
+    return None
+SKIP={(4,8),(4,7),(3,4),(14,9),(0,0)}
+added={}
+for k in sorted(ROOMS):
+    n,t=ROOMS[k]
+    if k in SKIP or t.count('w')>40 or 'S' in t: continue
+    hz=sum(t.count(c) for c in '^OIMWBACJZ')+(3 if ('p' in t or 'q' in t) else 0)
+    g=_grid(k); adds=[]
+    if hz<=2:
+        cs=_ceiling_spots(g)
+        if cs:
+            x,y=_r.choice(cs); g[y][x]='A'; adds.append('A')
+        fs=_floor_spots(g)
+        if fs:
+            x,y=_r.choice(fs); g[y][x]='M'; adds.append('M')
+        b=_band(g)
+        if b is not None and _r.random()<0.6:
+            x=_r.randint(4,11); g[b][x]='O'; adds.append('O')
+    elif 'M' in t:
+        fs=_floor_spots(g)
+        for _ in range(_r.randint(1,2)):
+            fs=[s for s in _floor_spots(g)]
+            if fs:
+                x,y=_r.choice(fs); g[y][x]='M'; adds.append('M')
+    if adds:
+        _put(k,g); added[k]=adds
+
+# hand fixes after the pass: keep narrow exits clear
+def _move(k,old,new_rc,ch):
+    g=_grid(k); y,x=old; assert g[y][x]==ch,(k,old,g[y][x]); g[y][x]='.'
+    y,x=new_rc; g[y][x]=ch; _put(k,g)
+_move((7,2),(6,6),(6,12),'A')   # shard drop: spider no longer hangs over the shaft
+_move((1,4),(5,5),(5,13),'O')   # spore hall: thorn patrols the right side
+g=_grid((1,4)); g[5][13]='I'; _put((1,4),g)
+_move((5,0),(1,12),(1,6),'A')   # crystal gate: nothing to bounce off inside the claw shaft
+_move((5,0),(12,11),(12,5),'M')

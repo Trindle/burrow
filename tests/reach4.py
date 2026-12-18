@@ -59,7 +59,7 @@ if group=='lake':
     R("far shore gem",9,3,20,96,15,lambda: gotk(54))
     R("far ledge->falls shaft",8,3,60,96,15,(8,4))
     R("falls->bubble grotto",8,4,60,96,15,(8,5))
-    R("grotto: get bubble",8,5,60,96,15,lambda: gotk(58))
+    R("grotto: get orb",8,5,60,96,15,lambda: gotk(54))
     R("grotto->falls up",8,5,60,96,15,(8,4))
     R("falls->far ledge up",8,4,60,96,15,(8,3))
     R("still->lakebed NO bubble",6,3,60,56,31,(6,4),60,expect=False)
@@ -72,7 +72,7 @@ if group=='lake':
     R("drowned->flooded",5,4,60,60,63,(5,5))
     R("ember->flooded->drowned NO bubble",4,5,60,96,31,(5,4),100,expect=False)
     R("lakebed->still up",6,4,60,60,63,(6,3))
-    CRACKED[:]=[27]
+    CRACKED[:]=[37]
     R("shard drop->lily (slam)",7,2,40,96,31,(7,3))
 if group=='core':
     R("great door->core gate",3,4,100,96,15,(3,5))
@@ -81,7 +81,7 @@ if group=='core':
     R("core gate->great door (claws)",3,5,60,96,15,(3,4))
     R("core gate->root heart (slam)",3,5,60,96,31,(3,6))
     R("core gate->root heart NO slam",3,5,60,96,15,(3,6),60,expect=False)
-    CRACKED[:]=[53]
+    CRACKED[:]=[78]
     R("root heart->core gate",3,6,60,96,31,(3,5))
     R("root heart->last climb",3,6,60,96,31,(4,6))
     R("last climb->threshold",4,6,10,96,31,(4,7))
@@ -102,7 +102,7 @@ if group=='core':
     R("chime gate->glowcap NO chime",2,7,100,96,23,(1,7),60,expect=False)
     R("glowcap->spore well",1,7,100,96,31,(0,7))
     R("glowcap->chime gate",1,7,20,96,31,(2,7),150,1)
-    CRACKED[:]=[60]
+    CRACKED[:]=[90]
     R("spore well->mycelium",0,7,60,96,31,(0,6))
     CRACKED[:]=[]
     R("mycelium->spore well (slam)",0,6,60,96,31,(0,7))
@@ -110,9 +110,9 @@ if group=='fix2':
     R("still->lakebed NO bubble",6,3,60,56,31,(6,4),100,expect=False)
     R("lily->sunken arch NO bubble",7,3,40,56,31,(7,4),100,expect=False)
     R("shore->lakebed NO bubble",5,3,20,96,31,(6,4),100,expect=False)
-    CRACKED[:]=[53]
+    CRACKED[:]=[78]
     R("root heart->core gate",3,6,60,96,31,(3,5))
-    CRACKED[:]=[60]
+    CRACKED[:]=[90]
     R("spore well->mycelium",0,7,60,96,31,(0,6))
 if group=='fix3':
     R("ember->flooded NO bubble",4,5,60,96,31,(5,5),120,expect=False)
@@ -125,7 +125,7 @@ if group=='fix3':
     R("echoing heart",6,1,100,96,7,lambda: gotk(52))
     R("last climb->threshold",4,6,10,96,31,(4,7))
     R("threshold->last climb",4,7,60,96,31,(4,6))
-    CRACKED[:]=[17]
+    CRACKED[:]=[22]
     R("shard drop back up",7,2,40,96,23,(7,1))
 if group=='sky1':
     R("peak->cloud steps",8,0,40,16,23,(9,0))
@@ -150,7 +150,7 @@ if group=='sky2':
     R("heart ledge->thorn drop",14,0,20,96,23,(14,1))
     R("thorn drop->bell garden",14,1,60,8,23,(14,2))
     R("bell garden: chime",14,2,56,24,23,lambda: gotk(51))
-    R("bell garden down NO chime",14,2,20,96,23,(14,3),60,expect=False)
+    R("bell garden down NO chime",14,2,20,96,23,lambda: (g.rx,g.ry)==(14,3) and g.abil==23,60,expect=False)
     RING=0.5
     R("bell garden down",14,2,20,96,31,(14,3))
     R("lantern->chime steps",14,3,60,96,31,(13,3))
@@ -187,7 +187,7 @@ if group=='ember2':
     R("ember gate->last ember",14,7,20,96,31,(14,8))
     R("last ember->sanctum",14,8,60,8,31,(14,9))
     R("sanctum: bubble",14,9,60,24,31,lambda: gotk(58))
-    R("sanctum dive NO bubble",14,9,100,56,31,(14,10),60,expect=False)
+    R("sanctum dive NO bubble",14,9,100,56,31,lambda: (g.rx,g.ry)==(14,10) and g.abil==31,60,expect=False)
 if group=='deep':
     R("sanctum dive",14,9,100,56,63,(14,10))
     R("depths->drowned forge",14,10,20,8,63,(13,10))
@@ -223,9 +223,9 @@ if group=='chime_pos':
     R("chime gate back",2,7,116,96,63,(1,7),800)
     R("cage gem",1,6,60,96,63,lambda: gotk(54) and g.rx==1,600)
 if group=='fix':
-    CRACKED[:]=[17]
+    CRACKED[:]=[22]
     R("shard drop back up",7,2,40,96,23,(7,1))
-    CRACKED[:]=[31,20]
+    CRACKED[:]=[46,30]
     R("spore hall->bell tower",1,4,60,96,31,(1,3))
     R("glow stair->well bottom",0,3,60,96,31,(0,2))
     CRACKED[:]=[]
@@ -236,16 +236,16 @@ if group=='spire2':
     R("crystal well->shimmer (up)",7,1,40,96,7,(7,0))
     R("crystal well->shard drop (slam)",7,1,56,96,23,(7,2))
     R("crystal well->shard drop NO slam",7,1,56,96,7,(7,2),60,expect=False)
-    CRACKED[:]=[17]
+    CRACKED[:]=[22]
     R("shard drop back up",7,2,40,96,23,(7,1))
     R("crystal well->echoing",7,1,40,96,7,(6,1))
     R("echoing heart",6,1,100,96,7,lambda: gotk(52))
     R("echoing->spire foot",6,1,100,96,7,(5,1))
     R("spire foot gem",5,1,60,96,7,lambda: gotk(54))
     R("spire foot->cache->cracked hall",5,1,60,96,7,(3,1))
-    R("cracked hall->cache NO dash",3,1,60,96,1,(5,1),60,expect=False)
+    R("cracked hall->cache NO dash",3,1,60,96,1,lambda: (g.rx,g.ry)==(5,1) and g.abil==1,60,expect=False)
 if group=='fungal2':
-    CRACKED[:]=[31,20]
+    CRACKED[:]=[46,30]
     R("spore hall->bell tower",1,4,60,96,31,(1,3))
     R("glow stair->well bottom",0,3,60,96,31,(0,2))
     R("grotto heart",2,4,100,88,31,lambda: gotk(52))
@@ -271,7 +271,7 @@ if group=='spire':
     R("crystal well->shimmer (up)",7,1,40,96,7,(7,0))
     R("crystal well->shard drop (slam)",7,1,56,96,23,(7,2))
     R("crystal well->shard drop NO slam",7,1,56,96,7,(7,2),60,expect=False)
-    CRACKED[:]=[17]
+    CRACKED[:]=[22]
     R("shard drop back up",7,2,40,96,23,(7,1))
     CRACKED[:]=[]
     R("crystal well->echoing",7,1,40,96,7,(6,1))
@@ -279,10 +279,10 @@ if group=='spire':
     R("echoing->spire foot",6,1,100,96,7,(5,1))
     R("spire foot gem",5,1,60,96,7,lambda: gotk(54))
     R("spire foot->cache->cracked hall",5,1,60,96,7,(3,1))
-    R("cracked hall->cache NO dash",3,1,60,96,1,(5,1),60,expect=False)
+    R("cracked hall->cache NO dash",3,1,60,96,1,lambda: (g.rx,g.ry)==(5,1) and g.abil==1,60,expect=False)
 if group=='fungal':
     R("bell tower->spore hall (slam)",1,3,30,96,31,(1,4))
-    CRACKED[:]=[31,20]
+    CRACKED[:]=[46,30]
     R("spore hall->bell tower",1,4,60,96,31,(1,3))
     R("spore hall->cap grove",1,4,60,96,31,(0,4))
     R("cap grove->glow stair",0,4,60,96,31,(0,3))

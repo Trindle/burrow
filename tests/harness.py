@@ -32,6 +32,8 @@ function mid(a,b,c) return math.max(math.min(a,b),math.min(math.max(a,b),c)) end
 function rnd(x) return math.random()*(x or 1) end
 function cos(a) return math.cos(a*2*math.pi) end
 function sin(a) return -math.sin(a*2*math.pi) end
+function atan2(dx,dy) return (math.atan(-dy,dx)/(2*math.pi))%1 end
+function line() end
 function add(t,v) t[#t+1]=v return v end
 function del(t,v) for i=1,#t do if t[i]==v then table.remove(t,i) return v end end end
 function all(t) local c={} if t then for k=1,#t do c[k]=t[k] end end local i=0 return function() i=i+1 return c[i] end end

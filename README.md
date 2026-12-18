@@ -57,7 +57,7 @@ Every room must be exactly 16 lines of 16 characters. Exits must match the neigh
 | `B` | beetle | `W` | bat |
 | `M` | spore-spitting mushroom | `O` / `I` | thorn ball moving across / up and down |
 | `J` | spring | `C` | crumbling block (breaks after you stand on it, comes back) |
-| `Z` | dash crystal (refills dash and double jump) | | |
+| `Z` | dash crystal (refills dash and double jump) | `A` | spider (drops when you pass below, shoots webs) |
 | `K` | the Old Grub (boss) | `f` `t` `b` `v` | decoration: flower, grass tuft, background brick, vine |
 | `1` | feather (double jump) | `2` | dash boots |
 | `3` | moss claws (wall jump) | `4` | chime |
@@ -65,6 +65,8 @@ Every room must be exactly 16 lines of 16 characters. Exits must match the neigh
 | `H` | heart container | `G` | glow orb |
 
 Chime blocks can't be gripped either, so chime puzzles can't be wall-jumped around.
+
+The bottom of `rooms.py` has a **challenge pass** that adds spiders, mushrooms and thorn balls to quiet rooms automatically (the same picks every build), followed by a few hand fixes. To change an enemy it placed, add another `_move(...)` line at the very end, or turn the pass off by adding the room to `SKIP`.
 
 ## Tweaking gameplay numbers
 
