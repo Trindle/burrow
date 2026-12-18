@@ -102,8 +102,8 @@ for (wx, wy), gr in grids.items():
 assert warn == 0
 
 items = []
-for key in range(100):
-    k2 = (key % 10, key // 10)
+for key in range(225):
+    k2 = (key % 15, key // 15)
     if k2 not in grids: continue
     gr = grids[k2]
     for y in range(16):
@@ -111,28 +111,39 @@ for key in range(100):
             if gr[y][x] in ITEMS:
                 items.append("%d,%d,%d,%d" % (key, x*8, y*8, gr[y][x]))
                 gr[y][x] = 0
-assert len(items) <= 45
+assert len(items) <= 150
 
 used = sorted(set(v for gr in grids.values() for r in gr for v in r))
-assert len(used) <= 32, used
+assert len(used) <= 30, used
 pidx = {v: i for i, v in enumerate(used)}
-data = bytearray(200)
-for key in range(100):
-    k2 = (key % 10, key // 10)
+data = bytearray(450)
+for key in range(225):
+    k2 = (key % 15, key // 15)
     if k2 not in grids: continue
     off = len(data)
     data[key*2] = off & 255; data[key*2+1] = off >> 8
     flat = [v for r in grids[k2] for v in r]
+    # each byte: low 5 bits = tile palette index, top 3 = run-1.
+    # index 30 copies the row above for run tiles, 31 for run*8.
     i = 0
     while i < 256:
         v = flat[i]; n = 1
         while i+n < 256 and flat[i+n] == v and n < 8: n += 1
-        data.append(pidx[v] | (n-1) << 5)
-        i += n
+        c = 0
+        while i >= 16 and i+c < 256 and flat[i+c] == flat[i+c-16] and c < 64: c += 1
+        if c >= 8 and (c // 8) * 8 > n:
+            c = (c // 8) * 8
+            data.append(31 | (c//8 - 1) << 5); i += c
+        elif c > n:
+            c = min(c, 8)
+            data.append(30 | (c - 1) << 5); i += c
+        else:
+            data.append(pidx[v] | (n-1) << 5); i += n
 assert len(data) <= 6144, len(data)
-print("room data bytes", len(data), "avg", (len(data)-200)//len(grids))
-names = {k[0]+k[1]*10: v[0] for k, v in ROOMS.items()}
-zones = "".join(str(ZONES.get((k%10, k//10), 0)) for k in range(100))
+print("room data bytes", len(data), "avg", (len(data)-450)//len(grids))
+names = {k[0]+k[1]*15: v[0] for k, v in ROOMS.items()}
+zones = "".join(str(ZONES.get((k%15, k//15), 0)) for k in range(225))
+bosskey = [k[0]+k[1]*15 for k, v in ROOMS.items() if 'K' in v[1]][0]
 mp = [[0]*128 for _ in range(32)]
 
 gfx = [["0"]*128 for _ in range(128)]
@@ -292,12 +303,13 @@ while len(music) < 64:
 
 lua = open(sys.argv[1]).read()
 gen = "tpal={" + ",".join(str(v) for v in used) + "}\n"
-gen += "names={" + ",".join('[%d]="%s"' % (k, v) for k, v in sorted(names.items())) + "}\n"
+gen += 'names=split("' + "|".join(names.get(k, "") for k in range(225)) + '","|",false)\n'
+gen += "bosskey=%d\n" % bosskey
 gen += 'itemstr="' + "|".join(items) + '"\n'
 # which sides of each room lead somewhere (1 left 2 right 4 up 8 down)
 ex = ""
-for key in range(100):
-    wx, wy = key % 10, key // 10
+for key in range(225):
+    wx, wy = key % 15, key // 15
     gr = grids.get((wx, wy)); m = 0
     if gr:
         sides = [(-1,0,[gr[i][0] for i in range(16)]),(1,0,[gr[i][15] for i in range(16)]),

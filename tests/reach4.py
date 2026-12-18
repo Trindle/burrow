@@ -1,5 +1,5 @@
 import os,sys;TD=os.path.dirname(os.path.abspath(sys.argv[0]))+'/'
-CART=os.environ.get('CART',TD+'../burrow_stage2.p8')
+CART=os.environ.get('CART',TD+'../burrow_stage3.p8')
 exec(open(TD+'reach.py').read().split("tests=[")[0])
 import sys
 def attempt2(rx,ry,x,y,abil,goal,steps=60,chime=0):
@@ -38,12 +38,12 @@ def R(name,rx,ry,x,y,abil,goal,n=150,chime=0,expect=True):
             print(("OK  " if expect else "BAD!")+f" {name} (try {i+1})",flush=True); return
     print(("FAIL" if expect else "ok-blocked")+f" {name}",flush=True)
 ALL=31
-def got(k): return lambda: any(it.got for it in g.items.values() if it.k==k and it.key==g.rx+g.ry*10) if False else gotk(k)
+def got(k): return lambda: any(it.got for it in g.items.values() if it.k==k and it.key==g.rx+g.ry*15) if False else gotk(k)
 def gotk(k):
     its=g['items']
     for i in range(1,len(its)+1):
         it=its[i]
-        if it.k==k and it.key==g.rx+g.ry*10 and it.got: return True
+        if it.k==k and it.key==g.rx+g.ry*15 and it.got: return True
     return False
 group=sys.argv[1]
 RING=0.0

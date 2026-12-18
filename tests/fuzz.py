@@ -1,5 +1,5 @@
 import os,sys;TD=os.path.dirname(os.path.abspath(sys.argv[0]))+'/'
-CART=os.environ.get('CART',TD+'../burrow_stage2.p8')
+CART=os.environ.get('CART',TD+'../burrow_stage3.p8')
 exec(open(TD+'reach.py').read().split("tests=[")[0])
 import sys; sys.path.insert(0,TD+'..')
 from rooms import ROOMS

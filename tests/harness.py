@@ -1,5 +1,5 @@
 import os,sys;TD=os.path.dirname(os.path.abspath(sys.argv[0]))+'/'
-CART=os.environ.get('CART',TD+'../burrow_stage2.p8')
+CART=os.environ.get('CART',TD+'../burrow_stage3.p8')
 import lupa, json, copy
 D=json.load(open(CART+'.json'))
 DATA=D['data']; gff=D['gff']
@@ -39,7 +39,7 @@ function band(a,b) return math.tointeger(a)&math.tointeger(b) end function bor(a
 function shl(a,b) return math.tointeger(a)<<math.tointeger(b) end
 function tonum(s) return tonumber(s) end
 function sub(s,a,b) return string.sub(s,a,b) end
-function split(s,d) d=d or "," local t={} for p in string.gmatch(s,"([^"..d.."]+)") do t[#t+1]=tonumber(p) or p end return t end
+function split(s,d,conv) d=d or "," local t={} local i=1 while true do local j=string.find(s,d,i,true) local p=string.sub(s,i,(j or 0)-1) if conv~=false then p=tonumber(p) or p end t[#t+1]=p if not j then break end i=j+#d end return t end
 function cartdata() end function menuitem() end function music() end function run() _init() end
 function cls() end function map() end function pset() end function print() end function camera() end
 function circ() end function pal() end function fillp() end
@@ -56,7 +56,7 @@ def st():
 def tp(rx,ry,x,y):
     g.rx,g.ry=rx,ry; g.p.x,g.p.y=x,y; g.p.vx=0; g.p.vy=0; g.p.slam=False; g.enter_room()
     g.safe.rx,g.safe.ry,g.safe.x,g.safe.y=rx,ry,x,y
-    g.savekey,g.savex,g.savey=rx+ry*10,x,y
+    g.savekey,g.savex,g.savey=rx+ry*15,x,y
     for _ in range(3): frame()
 def new():
     cart.clear()
