@@ -38,12 +38,24 @@ msgs={
  [55]="stone slam!\n\nin the air, hold down and\npress x to slam. breaks\nheavy cracked floors",
 }
 
+-- pause menu: minimap on/off
+function mapitem()
+ menuitem(2,"minimap: "..(hidemap and "off" or "on"),function()
+  hidemap=not hidemap
+  dset(40,hidemap and 1 or 0)
+  mapitem()
+  return true
+ end)
+end
+
 function _init()
  cartdata("burrow_picogame_3")
  menuitem(1,"erase save",function()
   for i=0,63 do dset(i,0) end
   run()
  end)
+ hidemap=dget(40)==1
+ mapitem()
  state="title"
  t=0
  parts={}
@@ -1164,12 +1176,20 @@ function draw_hud()
   spr(s,2+(i-1)*7,2)
  end
  -- minimap
+ if hidemap then return end
  local ox,oy=97,2
  rectfill(ox-1,oy-1,ox+29,oy+29,0)
  for k=0,99 do
   if visited[k] then
    local wx,wy=k%10,flr(k/10)
-   local c=5
+   -- blue once every exit is explored
+   local c,m=12,tonum("0x"..sub(exits,k+1,k+1))
+   if (band(m,1)>0 and not visited[k-1])
+    or (band(m,2)>0 and not visited[k+1])
+    or (band(m,4)>0 and not visited[k-10])
+    or (band(m,8)>0 and not visited[k+10]) then
+    c=6
+   end
    if wx==rx and wy==ry and t%30<20 then c=7 end
    rectfill(ox+wx*3,oy+wy*3,ox+wx*3+1,oy+wy*3+1,c)
   end

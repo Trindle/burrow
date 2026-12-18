@@ -289,6 +289,19 @@ lua = open(sys.argv[1]).read()
 gen = "tpal={" + ",".join(str(v) for v in used) + "}\n"
 gen += "names={" + ",".join('[%d]="%s"' % (k, v) for k, v in sorted(names.items())) + "}\n"
 gen += 'itemstr="' + "|".join(items) + '"\n'
+# which sides of each room lead somewhere (1 left 2 right 4 up 8 down)
+ex = ""
+for key in range(100):
+    wx, wy = key % 10, key // 10
+    gr = grids.get((wx, wy)); m = 0
+    if gr:
+        sides = [(-1,0,[gr[i][0] for i in range(16)]),(1,0,[gr[i][15] for i in range(16)]),
+                 (0,-1,gr[0]),(0,1,gr[15])]
+        for b,(dx,dy,edge) in enumerate(sides):
+            if (wx+dx, wy+dy) in grids and any(v not in SOLIDS for v in edge):
+                m |= 1 << b
+    ex += "%x" % m
+gen += 'exits="' + ex + '"\n'
 gen += 'zones="' + zones + '"'
 lua = lua.replace("--@world@", gen)
 out = ["pico-8 cartridge // http://www.pico-8.com", "version 42", "__lua__", lua.rstrip("\n"), "__gfx__"]

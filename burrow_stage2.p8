@@ -32,6 +32,7 @@ a_bubble=32
 tpal={0,16,17,18,19,20,21,22,23,24,25,26,29,30,32,33,36,37,40,42,53,62}
 names={[0]="hidden nook",[1]="mossy hollow",[2]="old stair",[3]="windy ledge",[4]="lookout",[5]="crystal gate",[6]="glass bridge",[7]="shimmer hall",[8]="spire peak",[10]="the well",[11]="sleepy burrow",[12]="root cellar",[13]="cracked hall",[14]="mossy cache",[15]="spire foot",[16]="echoing shard",[17]="crystal well",[20]="well bottom",[21]="spike gallery",[22]="beetle nest",[23]="drip cave",[27]="shard drop",[30]="glow stair",[31]="bell tower",[32]="deep roots",[33]="toggle halls",[34]="echo chamber",[35]="lake shore",[36]="still water",[37]="lily reach",[38]="far ledge",[39]="far shore",[40]="cap grove",[41]="spore hall",[42]="hidden grotto",[43]="great door",[44]="root gate",[45]="drowned hall",[46]="lakebed",[47]="sunken arch",[48]="falls shaft",[50]="drip shrooms",[51]="bounce pit",[52]="spore lift",[53]="core gate",[54]="ember hall",[55]="flooded stair",[58]="bubble grotto",[60]="mycelium end",[61]="fungal deep",[62]="root maze",[63]="root heart",[64]="last climb",[70]="spore well",[71]="glowcap tunnel",[72]="chime gate",[73]="core roots",[74]="threshold",[84]="the heartwood"}
 itemstr="0,16,88,52|0,104,88,54|4,56,16,52|8,24,16,55|10,88,32,54|11,56,96,48|15,96,40,54|16,16,8,52|20,64,96,50|21,48,48,54|22,64,96,49|27,56,96,54|31,56,8,51|34,56,96,54|39,88,16,54|42,24,32,52|45,16,32,54|47,24,16,54|47,96,16,52|58,56,96,58|60,16,8,54|61,64,24,54|73,88,88,54"
+exits="8abb333b10c67f333d00e3b5000c00ca73b3bfb1e58a5a75c063de350040a35e9000006335c0000000004000000000000000"
 zones="0000033330000033330011110003005222244444555224444055566400405556600000555660000000006000000000000000"
 
 msgs={
@@ -44,12 +45,24 @@ msgs={
  [55]="stone slam!\n\nin the air, hold down and\npress x to slam. breaks\nheavy cracked floors",
 }
 
+-- pause menu: minimap on/off
+function mapitem()
+ menuitem(2,"minimap: "..(hidemap and "off" or "on"),function()
+  hidemap=not hidemap
+  dset(40,hidemap and 1 or 0)
+  mapitem()
+  return true
+ end)
+end
+
 function _init()
  cartdata("burrow_picogame_3")
  menuitem(1,"erase save",function()
   for i=0,63 do dset(i,0) end
   run()
  end)
+ hidemap=dget(40)==1
+ mapitem()
  state="title"
  t=0
  parts={}
@@ -1170,12 +1183,20 @@ function draw_hud()
   spr(s,2+(i-1)*7,2)
  end
  -- minimap
+ if hidemap then return end
  local ox,oy=97,2
  rectfill(ox-1,oy-1,ox+29,oy+29,0)
  for k=0,99 do
   if visited[k] then
    local wx,wy=k%10,flr(k/10)
-   local c=5
+   -- blue once every exit is explored
+   local c,m=12,tonum("0x"..sub(exits,k+1,k+1))
+   if (band(m,1)>0 and not visited[k-1])
+    or (band(m,2)>0 and not visited[k+1])
+    or (band(m,4)>0 and not visited[k-10])
+    or (band(m,8)>0 and not visited[k+10]) then
+    c=6
+   end
    if wx==rx and wy==ry and t%30<20 then c=7 end
    rectfill(ox+wx*3,oy+wy*3,ox+wx*3+1,oy+wy*3+1,c)
   end
