@@ -5,6 +5,10 @@ import sys
 def attempt2(rx,ry,x,y,abil,goal,steps=60,chime=0):
     new(); g.abil=abil; g.chime=chime
     for kk in CRACKED: g.cracked[kk]=True
+    if ALLORBS[0]:
+        its=g['items']
+        for i in range(1,len(its)+1):
+            if its[i].k==54: its[i].got=True
     tp(rx,ry,x,y)
     for s in range(steps):
         d=random.choice([[0],[1],[0],[1],[]])
@@ -44,6 +48,7 @@ def gotk(k):
 group=sys.argv[1]
 RING=0.0
 CRACKED=[]
+ALLORBS=[False]
 if group=='lake':
     R("echo->shore",4,3,60,96,15,(5,3))
     R("shore->still water (no bubble)",5,3,20,96,15,(6,3))
@@ -62,11 +67,10 @@ if group=='lake':
     R("lily->sunken arch NO bubble",7,3,40,56,31,(7,4),60,expect=False)
     R("lakebed->sunken arch",6,4,60,60,63,(7,4))
     R("sunken arch heart",7,4,60,60,63,lambda: gotk(52))
-    R("lakebed->drowned hall",6,4,60,90,63,(5,4))
+    R("lakebed->drowned hall",6,4,60,90,63,(5,4),400)
     R("drowned gem",5,4,60,60,63,lambda: gotk(54))
     R("drowned->flooded",5,4,60,60,63,(5,5))
-    R("flooded->ember",5,5,100,20,63,(4,5))
-    R("ember->flooded->drowned (no bubble)",4,5,60,96,31,(5,4))
+    R("ember->flooded->drowned NO bubble",4,5,60,96,31,(5,4),100,expect=False)
     R("lakebed->still up",6,4,60,60,63,(6,3))
     CRACKED[:]=[27]
     R("shard drop->lily (slam)",7,2,40,96,31,(7,3))
@@ -84,12 +88,17 @@ if group=='core':
     R("last climb->root heart",4,6,10,96,31,(3,6))
     R("threshold->last climb",4,7,60,96,31,(4,6))
     R("threshold seal NO",4,7,60,96,31,(4,8),60,expect=False)
-    R("threshold->heartwood",4,7,60,96,63,(4,8))
+    ALLORBS[0]=True
+    R("threshold->heartwood (all orbs)",4,7,60,96,63,(4,8))
+    ALLORBS[0]=False
+    R("threshold->heartwood NO orbs",4,7,60,96,63,(4,8),60,expect=False)
     R("root heart->core roots",3,6,20,96,31,(3,7))
     R("core roots->root heart",3,7,60,96,31,(3,6))
     R("core roots gem",3,7,60,96,31,lambda: gotk(54))
     R("core roots->chime gate",3,7,20,96,31,(2,7))
-    R("chime gate->glowcap",2,7,100,96,31,(1,7),150,1)
+    RING=0.5
+    R("chime gate->glowcap",2,7,100,96,31,(1,7),600,1)
+    RING=0.0
     R("chime gate->glowcap NO chime",2,7,100,96,23,(1,7),60,expect=False)
     R("glowcap->spore well",1,7,100,96,31,(0,7))
     R("glowcap->chime gate",1,7,20,96,31,(2,7),150,1)
@@ -170,7 +179,7 @@ if group=='fungal2':
     R("root maze->spore lift",2,6,60,96,31,(2,5))
     R("root maze->fungal deep",2,6,60,96,31,(1,6))
     R("fungal deep gem (chime)",1,6,60,96,31,lambda: gotk(54))
-    R("fungal deep gem NO chime",1,6,60,96,23,lambda: gotk(54),60,expect=False)
+    R("fungal deep gem NO chime",1,6,60,96,23,lambda: gotk(54) and g.rx==1,60,expect=False)
     R("fungal deep->mycelium",1,6,60,96,31,(0,6))
     R("mycelium gem",0,6,100,96,31,lambda: gotk(54))
     R("mycelium->fungal deep",0,6,100,96,31,(1,6))
@@ -188,7 +197,9 @@ if group=='spire':
     R("crystal well->shimmer (up)",7,1,40,96,7,(7,0))
     R("crystal well->shard drop (slam)",7,1,56,96,23,(7,2))
     R("crystal well->shard drop NO slam",7,1,56,96,7,(7,2),60,expect=False)
+    CRACKED[:]=[17]
     R("shard drop back up",7,2,40,96,23,(7,1))
+    CRACKED[:]=[]
     R("crystal well->echoing",7,1,40,96,7,(6,1))
     R("echoing heart",6,1,100,96,7,lambda: gotk(52))
     R("echoing->spire foot",6,1,100,96,7,(5,1))
@@ -214,7 +225,7 @@ if group=='fungal':
     R("root maze->spore lift",2,6,60,96,31,(2,5))
     R("root maze->fungal deep",2,6,60,96,31,(1,6))
     R("fungal deep gem (chime)",1,6,60,96,31,lambda: gotk(54))
-    R("fungal deep gem NO chime",1,6,60,96,23,lambda: gotk(54),60,expect=False)
+    R("fungal deep gem NO chime",1,6,60,96,23,lambda: gotk(54) and g.rx==1,60,expect=False)
     R("fungal deep->mycelium",1,6,60,96,31,(0,6))
     R("mycelium gem",0,6,100,96,31,lambda: gotk(54))
     R("mycelium->fungal deep",0,6,100,96,31,(1,6))

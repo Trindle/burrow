@@ -54,6 +54,7 @@ Every room must be exactly 16 lines of 16 characters. Exits must match the neigh
 | `D` | Great Door (opens with the first 4 relics) | `X` | final seal (all 6 relics and every orb) |
 | `S` | save shrine | `E` | ending marker |
 | `B` | beetle | `W` | bat |
+| `M` | spore-spitting mushroom | `O` / `I` | thorn ball moving across / up and down |
 | `K` | the Old Grub (boss) | `f` `t` `b` `v` | decoration: flower, grass tuft, background brick, vine |
 | `1` | feather (double jump) | `2` | dash boots |
 | `3` | moss claws (wall jump) | `4` | chime |

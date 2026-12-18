@@ -179,6 +179,10 @@ function start_game(cont)
  bossdead=false
  wint=0
  msg=nil
+ if not cont then
+  msg,msgk,msgt="long ago, the heartwood's\nglow lit the whole burrow.\n\nthen the old grub crept in\nand drank its light away.",1,0
+  msg2,msgk2="its glow broke into orbs,\nlost all through the deep.\nfind the 6 keeper relics,\ngather every orb, then\nbreak the seal and wake\nthe heartwood.",54
+ end
  toastt=0
  shake=0
  ringt=0
@@ -229,9 +233,14 @@ function enter_room()
  for ty=0,15 do
   for tx=0,15 do
    local n=mget(tx,ty)
-   if n==40 or n==42 then
-    add(enemies,{k=n,x=tx*8,y=ty*8,
-     x0=tx*8,y0=ty*8,vx=0.4,ph=rnd(1)})
+   -- 40 beetle 42 bat 46 spitter
+   -- 38/39 thorn ball (across/up)
+   if n==40 or n==42 or n==46 or n==38 or n==39 then
+    local e={k=n,x=tx*8,y=ty*8,
+     x0=tx*8,y0=ty*8,vx=0.4,vy=0,ph=rnd(1),t=rnd(120)}
+    if n==38 then e.vx=0.75 end
+    if n==39 then e.k=38 e.vx=0 e.vy=0.75 end
+    add(enemies,e)
     mset(tx,ty,0)
    end
    -- the great door opens
@@ -833,7 +842,32 @@ end
 function update_enemies()
  for e in all(enemies) do
   local cy=e.y+3
-  if e.k==40 then
+  if e.k==38 then
+   -- thorn ball: bounce between walls
+   cy=e.y+4
+   local nx,ny=e.x+e.vx,e.y+e.vy
+   local ax,ay=nx+4+sgn(e.vx)*4,ny+4
+   if e.vy~=0 then ax,ay=nx+4,ny+4+sgn(e.vy)*4 end
+   if fget(tile(ax,ay),0) or nx<0 or nx>120 or ny<0 or ny>120 then
+    e.vx,e.vy=-e.vx,-e.vy
+   else
+    e.x,e.y=nx,ny
+   end
+  elseif e.k==46 then
+   -- spitter: puffs a spore at you
+   cy=e.y+5
+   e.t=e.t+1
+   if e.t>150 then
+    e.t=0
+    add(enemies,{k=59,x=e.x,y=e.y+1,vx=sgn(p.x-e.x)*0.8})
+    sfx(8)
+   end
+  elseif e.k==59 then
+   e.x=e.x+e.vx
+   if fget(tile(e.x+4,e.y+4),0) or e.x<-8 or e.x>128 then
+    del(enemies,e)
+   end
+  elseif e.k==40 then
    -- beetle: walk, turn at
    -- walls and ledges
    cy=e.y+5
@@ -854,7 +888,7 @@ function update_enemies()
   local dx=(p.x+4)-(e.x+4)
   local dy=(p.y+4)-cy
   if p.dead==0 and abs(dx)<6 and abs(dy)<6 then
-   if p.dash>0 or p.slam or (p.vy>0 and dy<-1) then
+   if e.k~=38 and (p.dash>0 or p.slam or (p.vy>0 and dy<-1)) then
     del(enemies,e)
     burst(e.x+4,cy,10,8)
     -- bats sometimes drop a heart
@@ -1098,7 +1132,8 @@ function _update60()
  if msg then
   msgt=msgt+1
   if msgt>30 and (btnp(4) or btnp(5)) then
-   msg=nil
+   msg,msgk,msg2=msg2,msgk2
+   msgt=0
   end
   return
  end
@@ -1231,6 +1266,12 @@ function _draw()
  for e in all(enemies) do
   if e.k==40 then
    spr(40+flr(t/8)%2,e.x,e.y,1,1,e.vx<0)
+  elseif e.k==38 then
+   spr(38+flr(t/6)%2,e.x,e.y)
+  elseif e.k==46 then
+   spr(46+(e.t>130 and 1 or 0),e.x,e.y,1,1,p.x<e.x)
+  elseif e.k==59 then
+   spr(59,e.x,e.y)
   else
    spr(42+flr(t/6)%2,e.x,e.y)
   end
