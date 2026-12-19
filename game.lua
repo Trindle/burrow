@@ -139,7 +139,7 @@ end
 
 function start_game(cont)
  setup_world()
- abil,maxhp,visited,cracked,playt,pfr,chime=0,3,{},{},0,0,0
+ abil,maxhp,visited,cracked,playt,pfr,chime,slain=0,3,{},{},0,0,0,{}
  savekey,savex,savey=1,16,96
  if cont then
   abil=dget(1)
@@ -209,6 +209,12 @@ function enter_room()
   music(m,1000,7)
  end
  make_flies()
+ -- beaten enemies come back once
+ -- you're 5 or more rooms away
+ for k in pairs(slain) do
+  if abs(k%15-rx)+abs(flr(k/15)-ry)>4 then slain[k]=nil end
+ end
+ local sl=slain[key] or {}
  enemies={}
  drops={}
  timed={}
@@ -223,7 +229,7 @@ function enter_room()
      x0=tx*8,y0=ty*8,vx=0.4,vy=0,ph=rnd(1),t=flr(rnd(120))}
     if n==38 then e.vx=0.75 end
     if n==39 then e.k=38 e.vx=0 e.vy=0.75 end
-    add(enemies,e)
+    if not sl[tx*8+ty*128] then add(enemies,e) end
     mset(tx,ty,0)
    end
    -- the great door opens
@@ -898,6 +904,10 @@ function update_enemies()
   if p.dead==0 and abs(dx)<6 and abs(dy)<6 then
    if e.k~=38 and (p.dash>0 or p.slam or (p.vy>0 and dy<-1)) then
     del(enemies,e)
+    -- stays beaten until you're 5+ rooms away
+    local s=slain[rx+ry*15] or {}
+    s[(e.x0 or 0.5)+(e.y0 or 0)*16]=1
+    slain[rx+ry*15]=s
     burst(e.x+4,cy,10,8)
     -- bats sometimes drop a heart
     if e.k==42 and rnd(1)<0.15 then
