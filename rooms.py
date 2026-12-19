@@ -2076,3 +2076,22 @@ for _k in sorted(ROOMS):
             else:
                 print('no spot for mushroom in',_k)
     _put(_k,_g)
+
+# every mushroom starts on its room's main floor (the lowest solid ground),
+# away from the side exits and off planks and ledges
+for _k in sorted(ROOMS):
+    _g=_grid(_k)
+    _ms=[(x,y) for y in range(16) for x in range(16) if _g[y][x]=='M']
+    for _x,_y in _ms:
+        _g[_y][_x]='.'
+        _best=None
+        for x in sorted(range(4,12),key=lambda c: abs(c-_x)):
+            for y in range(14,0,-1):
+                if _g[y][x]=='.' and _g[y+1][x]=='#' and _g[y-1][x] in '.vbtf':
+                    if _best is None or y>_best[1]: _best=(x,y)
+                    break
+        if _best:
+            _g[_best[1]][_best[0]]='M'
+        else:
+            _g[_y][_x]='M'; print('mushroom left in place in',_k)
+    _put(_k,_g)

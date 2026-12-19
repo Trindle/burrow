@@ -780,8 +780,11 @@ function check_exit()
  local nx,ny=rx,ry
  if p.x<-4 then nx=rx-1 elseif p.x>124 then nx=rx+1 end
  -- a hit can't knock you sideways
- -- into the next room
- if p.inv>44 then nx,p.x=rx,mid(-4,p.x,124) end
+ -- or upward into the next room
+ if p.inv>44 then
+  nx,p.x=rx,mid(-4,p.x,124)
+  if p.y<-6 then ny,p.y=ry,-6 end
+ end
  if p.y<-6 then ny=ry-1 elseif p.y>124 then ny=ry+1 end
  if nx==rx and ny==ry then return end
  if room_ok(nx,ny) then
